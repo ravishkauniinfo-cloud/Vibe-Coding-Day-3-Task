@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Idea Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(20, 20, 35, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0c0;
+            --gradient-1: #7c3aed;
+            --gradient-2: #06b6d4;
+            --gradient-3: #ec4899;
+            --glow-purple: #a78bfa;
+            --glow-cyan: #22d3ee;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated background with mesh gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+            animation: meshGradient 15s ease infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes meshGradient {
+            0%, 100% {
+                background: 
+                    radial-gradient(circle at 20% 50%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                    radial-gradient(circle at 40% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+            }
+            50% {
+                background: 
+                    radial-gradient(circle at 30% 60%, rgba(124, 58, 237, 0.12) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 70%, rgba(6, 182, 212, 0.12) 0%, transparent 50%),
+                    radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.02) 0px,
+                    rgba(255, 255, 255, 0.02) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            pointer-events: none;
+            z-index: -1;
+            animation: noise 0.5s steps(1) infinite;
+        }
+
+        @keyframes noise {
+            0% { opacity: 0.03; }
+            50% { opacity: 0.05; }
+            100% { opacity: 0.03; }
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Animated gradient text effect */
+        .gradient-text-main {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 700;
+            background: linear-gradient(
+                90deg,
+                #7c3aed 0%,
+                #06b6d4 25%,
+                #ec4899 50%,
+                #7c3aed 75%,
+                #06b6d4 100%
+            );
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 8s ease infinite;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Input section */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .select-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        select, input[type="text"] {
+            flex: 1;
+            min-width: 150px;
+            padding: 0.75rem 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        select::placeholder,
+        input[type="text"]::placeholder {
+            color: var(--text-secondary);
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glow-cyan);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3), inset 0 0 20px rgba(6, 182, 212, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b0b0c0' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.2em;
+            padding-right: 2.5rem;
+        }
+
+        select option {
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border: none;
+        }
+
+        select option:checked {
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            color: white;
+        }
+
+        select option:hover {
+            background: rgba(124, 58, 237, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add {
+            flex: 1;
+            min-width: 140px;
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-add::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translate(-100%, -100%); }
+            100% { transform: translate(100%, 100%); }
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.5);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+            min-width: 100px;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--glow-cyan);
+            border-color: var(--glow-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Stats section */
+        .stats-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .idea-counter {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .counter-icon {
+            font-size: 1.3rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .counter-value {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Ideas list section */
+        .ideas-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            animation: fadeInUp 0.7s ease 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ec4899, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .ideas-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .ideas-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .ideas-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .ideas-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #7c3aed, #06b6d4);
+            border-radius: 10px;
+        }
+
+        .idea-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-left: 3px solid transparent;
+            border-image: linear-gradient(180deg, #7c3aed, #06b6d4, #ec4899) 1;
+            padding: 1rem;
+            border-radius: 12px;
+            animation: slideInLeft 0.4s ease forwards;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .idea-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.1), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .idea-card:hover::before {
+            width: 100%;
+        }
+
+        .idea-card:hover {
+            transform: translateX(8px);
+            border-color: var(--glow-cyan);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .idea-text {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .idea-author {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .idea-author strong {
+            background: linear-gradient(90deg, #06b6d4, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            animation: fadeIn 1s ease 0.5s both;
+        }
+
+        .footer-text {
+            background: linear-gradient(90deg, #7c3aed, #06b6d4, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .gradient-text-main {
+                font-size: clamp(1.5rem, 6vw, 2.5rem);
+            }
+
+            .select-row {
+                flex-direction: column;
+            }
+
+            select, input[type="text"] {
+                width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-add, .btn-clear {
+                width: 100%;
+            }
+
+            .ideas-list {
+                max-height: 500px;
+            }
+
+            .idea-card:hover {
+                transform: translateX(4px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-section {
+                flex-direction: column;
+            }
+
+            .idea-counter {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 0.5rem;">
+            <p style="color: var(--glow-cyan); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; animation: fadeIn 0.8s ease;">✨ Group 13 ✨</p>
+        </div>
+        <h1 class="gradient-text-main">Group Idea Board</h1>
+        <p class="subtitle">Collaborate, inspire, and bring ideas to life together</p>
+
+        <div class="content-area">
+            <!-- Input Section -->
+            <div class="input-section">
+                <label for="name-select">Who are you?</label>
+                <div class="select-row">
+                    <select id="name-select">
+                        <option value="">Select your name</option>
+                        <option value="Ravishka Oshadha">Ravishka Oshadha</option>
+                        <option value="Tharindu Pathirage">Tharindu Pathirage</option>
+                        <option value="Anushka">Anushka</option>
+                        <option value="Chris Achintha">Chris Achintha</option>
+                        <option value="Hashen Rupasinghe">Hashen Rupasinghe</option>
+                        <option value="Hesandi Dilakna">Hesandi Dilakna</option>
+                        <option value="Ishadi Dinesha">Ishadi Dinesha</option>
+                        <option value="Malitha Pathum">Malitha Pathum</option>
+                        <option value="Oshii">Oshii</option>
+                        <option value="Ragulan Lakishan">Ragulan Lakishan</option>
+                    </select>
+                </div>
+
+                <label for="idea-input">Share your brilliant idea</label>
+                <div class="select-row">
+                    <input 
+                        type="text" 
+                        id="idea-input" 
+                        placeholder="Enter your idea here..."
+                    >
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-add" id="add-btn">
+                        💡 Add Idea
+                    </button>
+                    <button class="btn-clear" id="clear-btn">Clear</button>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="idea-counter">
+                    <span class="counter-icon">✨</span>
+                    <span>Total Ideas:</span>
+                    <span class="counter-value" id="idea-count">0</span>
+                </div>
+            </div>
+
+            <!-- Ideas Section -->
+            <div class="ideas-section">
+                <h2 class="section-title">💭 Collected Ideas</h2>
+                <div class="ideas-list" id="ideas-list">
+                    <p class="empty-state">No ideas yet. Be the first to share one! 🚀</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                <span class="footer-text">✨ Group 13 • Built with AI Tools – Day 03</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize state
+        let ideas = JSON.parse(localStorage.getItem('ideas')) || [];
+
+        const nameSelect = document.getElementById('name-select');
+        const ideaInput = document.getElementById('idea-input');
+        const addBtn = document.getElementById('add-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const ideasList = document.getElementById('ideas-list');
+        const ideaCount = document.getElementById('idea-count');
+
+        // Render ideas on load
+        renderIdeas();
+
+        // Event listeners
+        addBtn.addEventListener('click', addIdea);
+        clearBtn.addEventListener('click', clearInput);
+        ideaInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && ideaInput.value.trim() && nameSelect.value) {
+                addIdea();
+            }
+        });
+
+        function addIdea() {
+            const idea = ideaInput.value.trim();
+            const author = nameSelect.value;
+
+            if (!idea) {
+                alert('Please enter an idea!');
+                return;
+            }
+
+            if (!author) {
+                alert('Please select your name!');
+                return;
+            }
+
+            ideas.push({
+                id: Date.now(),
+                text: idea,
+                author: author,
+                timestamp: new Date().toLocaleString()
+            });
+
+            localStorage.setItem('ideas', JSON.stringify(ideas));
+            renderIdeas();
+            clearInput();
+            ideaInput.focus();
+        }
+
+        function clearInput() {
+            ideaInput.value = '';
+            nameSelect.value = '';
+            ideaInput.focus();
+        }
+
+        function renderIdeas() {
+            ideaCount.textContent = ideas.length;
+
+            if (ideas.length === 0) {
+                ideasList.innerHTML = '<p class="empty-state">No ideas yet. Be the first to share one! 🚀</p>';
+                return;
+            }
+
+            ideasList.innerHTML = ideas
+                .map((idea) => `
+                    <div class="idea-card">
+                        <div class="idea-text">💡 ${escapeHtml(idea.text)}</div>
+                        <div class="idea-author">
+                            – suggested by <strong>${escapeHtml(idea.author)}</strong>
+                        </div>
+                    </div>
+                `)
+                .join('');
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
